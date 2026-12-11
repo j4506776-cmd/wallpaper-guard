@@ -1,0 +1,12 @@
+{
+  "contentrating": "Everyone",
+  "description": "sample",
+  "file": "scene.json",
+  "preview": "preview.jpg",
+  "tags": [
+    "Sample"
+  ],
+  "title": "场景里带脚本",
+  "type": "scene",
+  "version": 0
+}

@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# 扫描输出（含本机路径、文件清单，不要提交）
+reports/
+
+tests/last-run.log
+docs/*.tmp

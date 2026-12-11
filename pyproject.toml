@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wallpaper-guard"
+version = "1.1.0"
+description = "Wallpaper Engine 创意工坊壁纸木马检查工具：静态特征 + PE 分析 + Windows Defender 联动"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "熬夜的冰糖" }]
+keywords = ["wallpaper-engine", "steam", "malware", "security", "scanner", "defender"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Win32 (MS Windows)",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Security",
+    "Topic :: System :: Systems Administration",
+]
+dependencies = []
+
+[project.scripts]
+wallpaper-guard = "wallpaper_guard.cli:main"
+
+[tool.setuptools]
+packages = ["wallpaper_guard"]

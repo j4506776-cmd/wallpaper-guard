@@ -1,0 +1,12 @@
+{
+  "contentrating": "Everyone",
+  "description": "sample",
+  "file": "scene.json",
+  "preview": "preview.jpg",
+  "tags": [
+    "Sample"
+  ],
+  "title": "图片里夹带压缩包",
+  "type": "scene",
+  "version": 0
+}

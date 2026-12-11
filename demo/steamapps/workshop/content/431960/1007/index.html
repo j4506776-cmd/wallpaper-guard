@@ -1,0 +1,7 @@
+<!DOCTYPE html><html><head><style>html,body{margin:0;background:#111}</style></head>
+<body><canvas id="c"></canvas><script>
+const c = document.getElementById('c'), x = c.getContext('2d');
+let t = 0;
+function loop(){ t += 0.01; x.clearRect(0,0,c.width,c.height); x.fillStyle='#4dabf7'; x.fillRect(200+Math.sin(t)*100, 120, 8, 8); requestAnimationFrame(loop); }
+loop();
+</script></body></html>

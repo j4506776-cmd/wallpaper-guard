@@ -1,0 +1,12 @@
+{
+  "contentrating": "Everyone",
+  "description": "sample",
+  "file": "wallpaper.exe",
+  "preview": "preview.jpg",
+  "tags": [
+    "Sample"
+  ],
+  "title": "应用型壁纸（释放器）",
+  "type": "application",
+  "version": 0
+}

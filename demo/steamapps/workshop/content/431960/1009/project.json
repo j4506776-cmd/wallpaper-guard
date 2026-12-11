@@ -1,0 +1,12 @@
+{
+  "contentrating": "Everyone",
+  "description": "sample",
+  "file": "scene.json",
+  "preview": "preview.jpg",
+  "tags": [
+    "Sample"
+  ],
+  "title": "Base64 风格文件名",
+  "type": "scene",
+  "version": 0
+}
