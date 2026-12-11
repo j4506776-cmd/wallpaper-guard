@@ -274,6 +274,18 @@ def _restore(quarantine_dir: Path) -> int:
     return 0
 
 
+def _configure_stdio() -> None:
+    """避免非中文 Windows / CI 环境因 cp1252 编码打印中文时崩溃。"""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            if stream.isatty():
+                stream.reconfigure(errors="replace")
+            else:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            continue
+
+
 def _echo(message: str = "") -> None:
     """输出到已关闭的管道（例如 | head）时不要抛 BrokenPipeError。"""
     try:
@@ -409,6 +421,7 @@ def _cleanup_flow(
 
 
 def main(argv: list[str] | None = None) -> int:
+    _configure_stdio()
     parser = build_parser()
     args = parser.parse_args(argv)
 
