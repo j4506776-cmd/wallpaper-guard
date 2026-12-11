@@ -16,7 +16,7 @@
 
 ### 方式一：双击（推荐）
 
-双击 **`扫描壁纸.bat`**。脚本会自动找到 Steam 工坊目录，逐个壁纸调用 Defender 扫描，结束后在 `reports\` 下生成 HTML 报告。
+双击 **`扫描壁纸.bat`**（源码方式）或发布包里的 **`wallpaper-guard.exe`**。程序会自动找到 Steam 工坊目录，逐个壁纸扫描；结束后自动在浏览器打开 HTML 报告，控制台窗口会停留，按回车关闭。
 
 ### 方式二：命令行
 
@@ -123,6 +123,7 @@ py -3 -m pip install .
 ![报告预览](docs/report.png)
 
 - `reports\report-时间戳.html`：深色中文报告，顶部统计卡片，可按结论筛选、按标题/ID/规则搜索；每个条目列出风险徽章、评分、命中原因、证据片段（带行号）、完整文件清单（大小/类型/熵/SHA256）。
+- `reports\report-latest.html`：最近一次报告的固定副本，双击 exe 时会自动在浏览器打开它。
 - `reports\report-时间戳.json`：同样的数据，便于二次处理或提交 VirusTotal。
 - 想先看效果：`demo\` 下有一套合成样本，运行 `py -3 scan.py demo\steamapps\workshop\content\431960 --defender off --no-prompt` 即可生成示例报告。
 

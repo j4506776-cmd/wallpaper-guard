@@ -9,6 +9,7 @@ import platform
 import shutil
 import sys
 import time
+import traceback
 from datetime import datetime
 from pathlib import Path
 
@@ -305,6 +306,12 @@ def _save_report(report: ScanReport, out_dir: Path, suffix: str, json_only: bool
         html_path = out_dir / f"report-{stamp}.html"
         write_html(report, html_path)
         _echo(f" HTML 报告：{html_path}")
+        latest = out_dir / f"report-latest{suffix}.html"
+        try:
+            shutil.copyfile(html_path, latest)
+            _echo(f" 最新报告副本：{latest}")
+        except OSError:
+            pass
     return json_path, html_path
 
 
@@ -421,8 +428,7 @@ def _cleanup_flow(
     return after
 
 
-def main(argv: list[str] | None = None) -> int:
-    _configure_stdio()
+def _main(argv: list[str] | None, double_click: bool) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
@@ -554,14 +560,15 @@ def main(argv: list[str] | None = None) -> int:
         pass
 
     out_dir = Path(args.out).expanduser().resolve()
-    out_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        out_dir.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        fallback = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "WallpaperGuard" / "reports"
+        fallback.mkdir(parents=True, exist_ok=True)
+        print(f"[!] 无法写入 {out_dir}（{exc}），报告改存到 {fallback}", file=sys.stderr)
+        out_dir = fallback
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     _json_path, html_path = _save_report(report, out_dir, "", args.json_only)
-    if html_path and args.open:
-        try:
-            os.startfile(str(html_path))  # type: ignore[attr-defined]
-        except (AttributeError, OSError):
-            pass
 
     after_report: ScanReport | None = None
     if args.quarantine:
@@ -571,6 +578,20 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.quarantine:
         _quarantine(report.items, scan_roots, out_dir)
+
+    if not args.json_only:
+        candidates = sorted(
+            (p for p in out_dir.glob("report-*.html") if not p.name.startswith("report-latest")),
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )
+        target_html = candidates[0] if candidates else html_path
+        if target_html and (args.open or double_click):
+            try:
+                os.startfile(str(target_html))  # type: ignore[attr-defined]
+                _echo(f" 已在浏览器打开报告：{target_html}")
+            except (AttributeError, OSError) as exc:
+                _echo(f" 无法自动打开报告（{exc}），请手动打开：{target_html}")
 
     basis = after_report or report
     totals = basis.totals()
@@ -583,6 +604,34 @@ def main(argv: list[str] | None = None) -> int:
     if totals["suspicious"]:
         return 3
     return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    """入口：双击 exe（无参数、有控制台）时自动打开报告并在结束后停留。"""
+    _configure_stdio()
+    cli_args = list(sys.argv[1:]) if argv is None else list(argv)
+    double_click = (
+        bool(getattr(sys, "frozen", False))
+        and not cli_args
+        and sys.stdin is not None
+        and sys.stdin.isatty()
+    )
+    try:
+        code = _main(argv, double_click)
+    except SystemExit:
+        raise
+    except KeyboardInterrupt:
+        _echo("\n 已中断")
+        code = 130
+    except Exception:
+        traceback.print_exc()
+        code = 1
+    if double_click:
+        try:
+            input("\n 按回车键关闭窗口 …")
+        except (EOFError, KeyboardInterrupt):
+            pass
+    return code
 
 
 if __name__ == "__main__":

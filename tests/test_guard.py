@@ -394,6 +394,49 @@ class PathTests(unittest.TestCase):
 
 
 class CliTests(unittest.TestCase):
+    def test_report_latest_copy_and_open(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            content, _ = samples.build_workshop_layout(base / "steamlib")
+            out = base / "out"
+            with mock.patch.object(cli.os, "startfile", create=True) as opener:
+                code = cli.main(
+                    [
+                        str(content),
+                        "--defender",
+                        "off",
+                        "--no-prompt",
+                        "--open",
+                        "--only",
+                        "1001",
+                        "--out",
+                        str(out),
+                    ]
+                )
+            self.assertEqual(code, 0)
+            self.assertTrue((out / "report-latest.html").is_file())
+            opener.assert_called_once()
+            self.assertTrue(str(opener.call_args[0][0]).endswith(".html"))
+
+    def test_double_click_opens_and_pauses(self) -> None:
+        with mock.patch.object(cli, "_main", return_value=0) as inner, mock.patch.object(
+            sys, "frozen", True, create=True
+        ), mock.patch.object(sys.stdin, "isatty", return_value=True), mock.patch(
+            "builtins.input", return_value=""
+        ) as pause:
+            code = cli.main([])
+        self.assertEqual(code, 0)
+        self.assertTrue(inner.call_args[0][1], "双击启动应启用自动打开/停留")
+        pause.assert_called_once()
+
+    def test_command_line_does_not_pause(self) -> None:
+        with mock.patch.object(cli, "_main", return_value=0) as inner, mock.patch(
+            "builtins.input"
+        ) as pause:
+            cli.main([])
+        pause.assert_not_called()
+        self.assertFalse(inner.call_args[0][1])
+
     def test_end_to_end(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
@@ -408,7 +451,9 @@ class CliTests(unittest.TestCase):
             self.assertEqual(set(by_id), set(expected))
             self.assertEqual(by_id["1003"]["verdict"], "malicious")
             self.assertEqual(by_id["1001"]["verdict"], "clean")
-            html_files = list(out.glob("report-*.html"))
+            html_files = [
+                p for p in out.glob("report-*.html") if not p.name.startswith("report-latest")
+            ]
             self.assertEqual(len(html_files), 1)
             text = html_files[0].read_text(encoding="utf-8")
             self.assertIn("Wallpaper Guard", text)
@@ -470,7 +515,9 @@ class CliTests(unittest.TestCase):
             (item / "index.html").write_text("<html></html>", encoding="utf-8")
             out = base / "out"
             cli.main([str(content), "--defender", "off", "--out", str(out)])
-            page = next(out.glob("report-*.html")).read_text(encoding="utf-8")
+            page = next(
+                p for p in out.glob("report-*.html") if not p.name.startswith("report-latest")
+            ).read_text(encoding="utf-8")
             self.assertNotIn("<img src=x onerror=alert(1)>", page)
             self.assertIn("&lt;img src=x onerror=alert(1)&gt;", page)
 
