@@ -181,7 +181,8 @@ def _attribute_batch_defender(report: ScanReport, result) -> None:
         target: ItemReport | None = None
         for item in report.items:
             try:
-                if threat_path and Path(threat_path).resolve().is_relative_to(Path(item.path)):
+                item_root = Path(item.path).resolve()
+                if threat_path and Path(threat_path).resolve().is_relative_to(item_root):
                     target = item
                     break
             except (OSError, ValueError):
